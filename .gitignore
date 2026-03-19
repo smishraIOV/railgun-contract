@@ -3,6 +3,10 @@ node_modules
 package-lock.json
 .npm
 
+# Local env (RPC URLs, keys)
+.env
+.env.local
+
 # Yarn
 .yarn
 .yarnrc.yml

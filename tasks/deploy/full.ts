@@ -1,5 +1,7 @@
 import { task } from 'hardhat/config';
 
+import * as weth9artifact from '../../externalArtifacts/WETH9.json';
+
 import { loadArtifacts, listArtifacts } from '../../helpers/logic/artifacts';
 import type { Contract } from 'ethers';
 
@@ -157,6 +159,27 @@ task('deploy:full', 'Creates full deployment')
       treasuryImplementation: treasuryImplementation.address,
       treasuryProxy: treasuryProxy.address,
       voting: voting.address,
+      weth9,
       relayAdapt: relayAdapt.address,
     });
   });
+
+task('deploy:local:full', 'Full deployment for local (deploys WETH9 then full deployment)').setAction(
+  async function (_, hre) {
+    const { ethers } = hre;
+    await hre.run('compile');
+    const WETH9 = new ethers.ContractFactory(
+      weth9artifact.abi,
+      weth9artifact.bytecode,
+      (await ethers.getSigners())[0],
+    );
+    const weth9 = await WETH9.deploy();
+    await weth9.deployTransaction.wait();
+    console.log(`\nDeployed WETH9 at ${weth9.address}`);
+    await hre.run('deploy:full', {
+      railName: 'RailTest',
+      railSymbol: 'RAILTEST',
+      weth9: weth9.address,
+    });
+  },
+);
